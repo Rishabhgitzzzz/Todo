@@ -1,66 +1,82 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client'
 
-export default function Home() {
+import React, { useEffect, useState } from 'react'
+
+const Todo = () => {
+  const [todos, settodos] = useState([])
+  const [input, setinput] = useState("")
+
+
+  useEffect(() => {
+    const storedTodo = localStorage.getItem("todos")
+
+    if (storedTodo) {
+      settodos(JSON.parse(storedTodo))
+    }
+  }, [])
+
+  useEffect(() => {
+    localStorage.setItem("todos", JSON.stringify(todos))
+  }, [todos])
+
+
+
+  function addTodo() {
+    if (input.trim() === "") return
+
+    const newTodo = {
+      id: Date.now(),
+      task: input,
+      completed: false
+    }
+
+    settodos([...todos, newTodo])
+    setinput("")
+  }
+
+  function delTodo(id) {
+    settodos(todos.filter((todo) => todo.id !== id))
+  }
+
+  function markTodo(id) {
+
+    settodos(todos.map((todo) =>
+      todo.id == id
+        ? { ...todo, completed: !todo.completed }
+        : { ...todo, completed: false }
+    ))
+
+  }
+
+  const total = todos.length
+  const completedTodo = todos.filter((todo) => todo.completed).length
+  const pending = total - completedTodo
+
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.js file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+    <div>
+      <h1>My Todo's</h1>
+      <div>
+        <p>Total Task: {total}</p>
+        <p>Completed Task: {completedTodo}</p>
+        <p>Pending Task: {pending}</p>
+      </div>
+      <div>
+        <input type="text" value={input} onChange={(e) => setinput(e.target.value)} />
+        <button onClick={addTodo}>Add</button>
+      </div>
+      <div>
+        <ul>
+          {todos.map((todo) =>
+            <li>
+              <input type="checkbox" checked={todo.completed} onChange={() => markTodo(todo.id)} />
+              <span>{todo.task}</span>
+              <span><button onClick={() => delTodo(todo.id)}>Delete</button></span>
+            </li>
+          )}
+        </ul>
+      </div>
     </div>
-  );
+  )
 }
+
+export default Todo
